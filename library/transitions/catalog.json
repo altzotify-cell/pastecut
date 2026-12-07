@@ -1,0 +1,74 @@
+[
+ {
+  "name": "Wipe",
+  "kind": "cover",
+  "desc": "Solid colour panel slides across the screen and away again",
+  "props": "color='#f0cb45', direction='left'|'right'|'up'|'down'='left', duration=24 (frames per half), mode='inout'|'in'|'out'='inout'",
+  "example": "<Sequence from={90} durationInFrames={48}><Wipe color=\"#f0cb45\" direction=\"left\" /></Sequence>",
+  "frame": 12
+ },
+ {
+  "name": "ShapeReveal",
+  "kind": "cover",
+  "desc": "Circle or square grows from the centre to cover the screen, then shrinks away",
+  "props": "color='#f0cb45', shape='circle'|'square'='circle', duration=24 (frames per half), mode='inout'|'in'|'out'='inout'",
+  "example": "<Sequence from={90} durationInFrames={48}><ShapeReveal shape=\"circle\" /></Sequence>",
+  "frame": 14
+ },
+ {
+  "name": "ColorFlood",
+  "kind": "cover",
+  "desc": "Whole screen fades to a colour and back",
+  "props": "color='#f0cb45', duration=12 (fade-in frames, fade-out is the same), hold=0 (extra frames at full colour)",
+  "example": "<Sequence from={90} durationInFrames={24}><ColorFlood color=\"#ffffff\" /></Sequence>",
+  "frame": 6
+ },
+ {
+  "name": "Glitch",
+  "kind": "wrap",
+  "desc": "Wraps a scene; it jitters with shifted slices and a ghost, then settles clean",
+  "props": "children, intensity=4 (peak slice shift in % of width), duration=18, slices=4",
+  "example": "<Sequence from={90}><Glitch><NextScene /></Glitch></Sequence>",
+  "frame": 5
+ },
+ {
+  "name": "Whip",
+  "kind": "wrap",
+  "desc": "Wraps a scene; it whips in from a side with motion blur",
+  "props": "children, direction='left'|'right'|'up'|'down'='left', duration=18, blur=18 (px)",
+  "example": "<Sequence from={90}><Whip direction=\"right\"><NextScene /></Whip></Sequence>",
+  "frame": 7
+ },
+ {
+  "name": "Zoom",
+  "kind": "wrap",
+  "desc": "Wraps a scene; it scales into place (zoom out into frame, or zoom in from small)",
+  "props": "children, from=1.35, to=1, duration=24, fade=false",
+  "example": "<Sequence from={90}><Zoom from={0.6} fade><NextScene /></Zoom></Sequence>",
+  "frame": 8
+ },
+ {
+  "name": "LowerThird",
+  "kind": "overlay",
+  "desc": "Name or title bar that slides in from the left; sits above the bottom safe zone on 9:16",
+  "props": "title='Your title', subtitle='', color='#151926', accent='#f0cb45', textColor='#ffffff', duration=0 (total frames; >0 slides out at the end)",
+  "example": "<Sequence from={30} durationInFrames={120}><LowerThird title=\"Ama Mensah\" subtitle=\"Founder\" duration={120} /></Sequence>",
+  "frame": 40
+ },
+ {
+  "name": "TitleCard",
+  "kind": "overlay",
+  "desc": "Centered title and subtitle that fade and rise in; transparent by default",
+  "props": "title='Title', subtitle='', color='#ffffff', background='transparent', duration=0 (total frames; >0 fades out at the end)",
+  "example": "<Sequence from={0} durationInFrames={90}><TitleCard title=\"Chapter One\" subtitle=\"How it started\" duration={90} /></Sequence>",
+  "frame": 40
+ },
+ {
+  "name": "Counter",
+  "kind": "overlay",
+  "desc": "Big number that counts up (or down) and stays",
+  "props": "from=0, to=100, color='#ffffff', prefix='', suffix='', decimals=0, duration=60",
+  "example": "<Sequence from={30} durationInFrames={90}><Counter to={1200} prefix=\"$\" /></Sequence>",
+  "frame": 45
+ }
+]

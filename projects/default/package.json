@@ -1,0 +1,6 @@
+{
+  "name": "pastecut-default",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Pastecut project. Dependencies live in ../../engine."
+}

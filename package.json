@@ -1,0 +1,14 @@
+{
+  "name": "pastecut",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local studio: paste LLM code, preview and render with Remotion.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "altzotify (https://github.com/altzotify-cell)",
+  "homepage": "https://github.com/altzotify-cell"
+}

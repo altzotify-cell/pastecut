@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en" data-theme="original" data-glass="2" data-shape="round">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pastecut</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <!-- Apply the saved look before first paint (no flash). Web fonts are only fetched in the Rounded style, the Sustainable style uses system fonts. -->
+  <script>
+  (function () {
+    var d = document.documentElement, g = function (k, f) { try { return localStorage.getItem('pastecut.' + k) || f; } catch (e) { return f; } };
+    var shape = g('shape', 'round'); if (shape !== 'sharp') shape = 'round';
+    var theme = g('theme', 'original'); if (['original', 'dark', 'light'].indexOf(theme) < 0) theme = 'original';
+    var glass = Number(g('glass', '2')); if (!(glass >= 0 && glass <= 4)) glass = 2;
+    d.setAttribute('data-shape', shape); d.setAttribute('data-theme', theme); d.setAttribute('data-glass', String(Math.round(glass)));
+    if (shape !== 'sharp') {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'webfonts';
+      l.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap';
+      document.head.appendChild(l);
+    }
+  })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient refractive backdrop for Liquid Glass -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- ==================== HOMEPAGE VIEW ==================== -->
+  <div id="homeView" class="home-view">
+    <!-- Detailed interactive Pastecut Director-Bot in the background -->
+    <div class="bg-bot-wrap" aria-hidden="true">
+      <svg id="bgBot" class="bg-bot" viewBox="0 0 420 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="botBodyGrad" x1="90" y1="110" x2="330" y2="330" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.14"/>
+            <stop offset="50%" stop-color="currentColor" stop-opacity="0.04"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.09"/>
+          </linearGradient>
+          <linearGradient id="botVisorGrad" x1="110" y1="150" x2="310" y2="275" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#000000" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+          </linearGradient>
+          <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.65"/>
+            <stop offset="65%" stop-color="var(--accent)" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Parallax head group -->
+        <g id="botHead">
+          <!-- Side audio dials / ear pods -->
+          <rect x="64" y="178" width="18" height="68" rx="9" class="bot-stroke" stroke-width="2.5" fill="url(#botBodyGrad)"/>
+          <line x1="68" y1="198" x2="78" y2="198" class="bot-stroke" stroke-width="2" stroke-linecap="round"/>
+          <line x1="68" y1="212" x2="78" y2="212" class="bot-stroke" stroke-width="2" stroke-linecap="round"/>
+          <line x1="68" y1="226" x2="78" y2="226" class="bot-stroke" stroke-width="2" stroke-linecap="round"/>
+
+          <rect x="338" y="178" width="18" height="68" rx="9" class="bot-stroke" stroke-width="2.5" fill="url(#botBodyGrad)"/>
+          <line x1="342" y1="198" x2="352" y2="198" class="bot-stroke" stroke-width="2" stroke-linecap="round"/>
+          <line x1="342" y1="212" x2="352" y2="212" class="bot-stroke" stroke-width="2" stroke-linecap="round"/>
+          <line x1="342" y1="226" x2="352" y2="226" class="bot-stroke" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- Hinged Clapperboard Crest -->
+          <g id="botClapper" style="transform-origin: 96px 128px;">
+            <rect x="86" y="64" width="248" height="50" rx="14" class="bot-stroke" stroke-width="2.5" fill="url(#botBodyGrad)"/>
+            <path d="M126 64 L106 114 M170 64 L150 114 M214 64 L194 114 M258 64 L238 114 M302 64 L282 114" class="bot-accent-stroke" stroke-width="4" stroke-linecap="round"/>
+            <!-- Mechanical hinge pin -->
+            <circle cx="102" cy="118" r="6" class="bot-stroke" stroke-width="2.5" fill="var(--bg)"/>
+          </g>
+
+          <!-- Main chassis -->
+          <rect x="86" y="122" width="248" height="178" rx="34" class="bot-stroke" stroke-width="2.5" fill="url(#botBodyGrad)"/>
+          <!-- Subtle inner bezel highlight -->
+          <rect x="92" y="128" width="236" height="166" rx="29" class="bot-inner-line" stroke-width="1"/>
+
+          <!-- Recessed glass visor -->
+          <rect x="114" y="152" width="192" height="108" rx="22" class="bot-stroke" stroke-width="2" fill="url(#botVisorGrad)"/>
+          <!-- Visor glass reflection -->
+          <path d="M132 162 L212 162" class="bot-specular" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- Expressive tracking eyes inside visor -->
+          <g id="botEyes">
+            <g id="botEyeLGroup">
+              <circle cx="170" cy="206" r="28" fill="url(#eyeGlow)"/>
+              <rect x="159" y="182" width="22" height="48" rx="11" class="bot-eye"/>
+              <circle cx="166" cy="195" r="3.5" class="bot-eye-glint"/>
+            </g>
+            <g id="botEyeRGroup">
+              <circle cx="250" cy="206" r="28" fill="url(#eyeGlow)"/>
+              <rect x="239" y="182" width="22" height="48" rx="11" class="bot-eye"/>
+              <circle cx="246" cy="195" r="3.5" class="bot-eye-glint"/>
+            </g>
+          </g>
+
+          <!-- Minimal play-notch chin detail -->
+          <path d="M204 276 L218 283 L204 290 Z" class="bot-accent-fill"/>
+        </g>
+      </svg>
+    </div>
+
+    <header class="home-top">
+      <div class="brand">
+        <img src="logo.png" alt="Pastecut" class="brand-logo">
+        <b>Pastecut</b>
+      </div>
+      <div class="home-top-actions">
+        <span id="homeStudioPill" class="status-text">Connecting</span>
+        <button id="btnHomeGuide" class="btn glass-btn" title="How to use Pastecut">&#10068; Guide</button>
+        <button id="btnOpenSettingsHome" class="btn glass-btn" title="Theme, shape &amp; Liquid Glass settings">&#9881; Appearance</button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <div class="home-hero">
+        <h1>Your Remotion studio, uncluttered.</h1>
+        <p class="hint">Pick a project to open the workspace, or start a fresh one.</p>
+        <div class="home-cta-row">
+          <button id="btnHomeOpenActive" class="btn primary clapper">Open active project</button>
+          <button id="btnHomeNew" class="btn glass-btn">+ New project</button>
+          <button id="btnHomeImport" class="btn ghost">Import zip</button>
+          <button id="btnHomeGuide2" class="btn ghost">Read the guide</button>
+        </div>
+      </div>
+
+      <section class="home-projects-wrap">
+        <div class="home-sec-head">
+          <span class="sec-label">Projects</span>
+          <span id="homeProjCount" class="muted small mono"></span>
+        </div>
+        <div id="homeProjGrid" class="home-proj-grid"></div>
+      </section>
+    </main>
+    <footer class="credit-foot">Made by <a class="link" href="https://github.com/altzotify-cell" target="_blank" rel="noopener noreferrer">altzotify</a></footer>
+  </div>
+
+  <!-- ==================== GUIDE VIEW ==================== -->
+  <div id="guideView" class="guide-view" hidden>
+    <header class="home-top guide-top">
+      <div class="guide-top-left">
+        <button id="btnGuideBack" class="btn glass-btn" title="Go back (Esc)">&larr; Back</button>
+        <div class="brand"><img src="logo.png" alt="" class="brand-logo"><b>Pastecut</b><span class="guide-tag">Guide</span></div>
+      </div>
+      <div class="home-top-actions">
+        <input id="guideSearch" type="search" class="guide-search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off" spellcheck="false">
+        <button id="btnOpenSettingsGuide" class="btn glass-btn" title="Theme, shape &amp; Liquid Glass settings">&#9881; Appearance</button>
+      </div>
+    </header>
+    <div class="guide-wrap">
+      <nav id="guideToc" class="guide-toc" aria-label="Guide sections"></nav>
+      <article id="guideBody" class="guide-body"></article>
+    </div>
+  </div>
+
+  <!-- ==================== WORKSPACE VIEW ==================== -->
+  <div id="projectView" class="project-view" hidden>
+    <header class="top">
+      <button id="btnBackHome" class="brand brand-btn" title="Back to Homepage">
+        <img src="logo.png" alt="Pastecut" class="brand-logo">
+        <b>Pastecut</b>
+      </button>
+
+      <div class="proj" id="projBar">
+        <select id="projSel" aria-label="Project" title="Switch project"></select>
+        <button id="btnProjNew" class="btn" title="Start a new project">+ New</button>
+        <details class="menu" id="projMenu">
+          <summary class="btn" title="More project actions" aria-label="Project actions">&#8943;</summary>
+          <div class="menu-pop">
+            <button class="link" id="pmDuplicate">Duplicate this project</button>
+            <button class="link" id="pmRename">Rename</button>
+            <button class="link" id="pmExport">Export as zip</button>
+            <button class="link" id="pmImport">Import a zip</button>
+            <button class="link" id="pmFolder">Open project folder</button>
+            <button class="link danger" id="pmTrash">Move to trash</button>
+            <span class="menu-sep" role="separator"></span>
+            <button class="link" id="pmGuide">Guide &amp; help</button>
+          </div>
+        </details>
+        <input id="projZipInput" type="file" accept=".zip" hidden>
+      </div>
+
+      <div class="top-actions">
+        <span id="studioPill" class="pill">Connecting</span>
+        <button id="btnInstall" class="btn primary" hidden>Install deps</button>
+        <button id="btnStudio" class="btn">Restart</button>
+        <button id="btnHidePreview" class="btn" title="Hide the live preview so the tabs use the full width">Hide preview</button>
+        <button id="btnCheck" class="btn" title="Runs the TypeScript checker on your files">Check types</button>
+        <button id="btnUndo" class="btn" disabled>Undo</button>
+        <button id="btnOpenSettings" class="btn icon-gear" title="Theme &amp; Liquid Glass settings" aria-label="Appearance settings">&#9881;</button>
+      </div>
+    </header>
+
+    <!-- Sub-bar navigation directly under top bar (no squeezed sidebar!) -->
+    <nav class="subnav" role="tablist" aria-label="Workspace sections">
+      <button class="tab-btn active" data-tab="paste" role="tab">Paste</button>
+      <button class="tab-btn" data-tab="ask" role="tab">Ask</button>
+      <button class="tab-btn" data-tab="files" role="tab">Files</button>
+      <span class="subnav-sep" aria-hidden="true"></span>
+      <button class="tab-btn" data-tab="render" role="tab">Render</button>
+      <button class="tab-btn" data-tab="voice" role="tab">Voice</button>
+      <button class="tab-btn" data-tab="export" role="tab">Export</button>
+      <span class="subnav-sep" aria-hidden="true"></span>
+      <button class="tab-btn" data-tab="sfx" role="tab">SFX Library</button>
+      <button class="tab-btn" data-tab="music" role="tab">Music Library</button>
+    </nav>
+
+    <div id="stale" class="banner" hidden>
+      <b>Pastecut's server is out of date.</b> You updated the files but the old server is still running. Close its black window (or press Ctrl+C in it), then double-click <code>START.bat</code> again and refresh this page.
+    </div>
+
+    <div id="warnBar" class="banner warn" hidden></div>
+
+    <main class="layout">
+      <aside class="side">
+        <!-- PASTE -->
+        <section class="tab" id="tab-paste">
+          <p class="hint">Paste the whole reply from your LLM. Pastecut finds the files, shows what will change, and writes them when you apply.</p>
+          <textarea id="pasteBox" placeholder="Paste the LLM reply here" spellcheck="false"></textarea>
+          <div class="row">
+            <button id="btnRead" class="btn">Read reply</button>
+            <button id="btnClearPaste" class="btn ghost">Clear</button>
+            <span class="grow"></span>
+            <span class="muted small">Ctrl+Enter applies</span>
+          </div>
+          <label class="check small" title="After writing the files, ask Remotion itself to list the compositions. Slower (it starts a headless browser) but catches problems the type checker cannot."><input type="checkbox" id="deepCheck"> Deep check after applying (slower)</label>
+          <div id="applyFail" class="apply-fail" hidden></div>
+          <div id="parsed" class="parsed"></div>
+          <div id="applyBar" class="apply-bar" hidden>
+            <span id="applySummary" class="small"></span>
+            <button id="btnApply" class="btn primary clapper">Apply</button>
+          </div>
+        </section>
+
+        <!-- ASK -->
+        <section class="tab" id="tab-ask" hidden>
+          <div class="card">
+            <h3>Starting a new chat?</h3>
+            <p class="hint">Copy the project rules and paste them as your first message. It tells the LLM the reply format, how Remotion works, and what is already in your project.</p>
+            <button id="btnPrimer" class="btn">Copy project rules</button>
+          </div>
+          <div class="card">
+            <h3>Ask for a change or a fix</h3>
+            <label class="field">What do you want?
+              <textarea id="askRequest" rows="3" placeholder="Make the title bigger and add a slow zoom on the background" spellcheck="false"></textarea>
+            </label>
+            <label class="field">
+              <span class="field-head">Errors <button id="btnGrabErrors" class="link">Grab latest errors</button></span>
+              <textarea id="askErrors" rows="3" placeholder="Optional. Paste an error from the preview, or grab the ones Pastecut saw." spellcheck="false"></textarea>
+            </label>
+            <div class="field">
+              <span class="field-head">Send these files along
+                <span><button id="btnSelComps" class="link">All compositions</button> <button id="btnSelNone" class="link">None</button></span>
+              </span>
+              <div id="askFiles" class="checklist"></div>
+            </div>
+            <label class="check"><input type="checkbox" id="askFull"> Include the full project rules (use in a fresh chat)</label>
+            <div class="row">
+              <button id="btnCopyPrompt" class="btn primary">Copy prompt</button>
+              <span id="promptSize" class="muted small"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- FILES -->
+        <section class="tab" id="tab-files" hidden>
+          <div class="card" id="projCard"></div>
+          <div class="card">
+            <h3>Compositions</h3>
+            <div id="compList" class="list"></div>
+          </div>
+          <div class="card">
+            <h3>Assets in public/</h3>
+            <div id="dropzone" class="drop">Drop images, video or audio here<br><span class="small muted">Use Phase G below for reference media and local fonts</span><br><button id="btnPickAssets" class="link">or choose files</button></div>
+            <input id="assetInput" type="file" multiple hidden>
+            <div id="assetList" class="list"></div>
+          </div>
+          <details class="card" id="phaseGCard">
+            <summary class="h3sum">Phase G · Creative tools</summary>
+            <p class="hint">Optional helpers for scenes, transitions, character animation, references and fonts.</p>
+            <div class="row"><button id="btnSceneScaffolds" class="btn primary">Create scenes from voice</button><button id="btnRefreshSceneTiming" class="btn" title="Re-reads the voice and updates the length of scenes already made. Only the duration number changes; your scene code is not touched.">Refresh timing</button><span id="sceneScaffoldStatus" class="small muted"></span></div>
+            <div class="divider"></div>
+            <h3>Starter transitions &amp; graphics</h3><div id="transitionList" class="list"></div>
+            <div class="divider"></div>
+            <h3>Character animation (optional)</h3>
+            <p class="hint">SVG rigs and sprite sheets need no package. Install Lottie or Rive only if your project uses them. Packages will match this studio's Remotion version.</p>
+            <div class="row"><button class="btn" id="btnInstallLottie">Install Lottie</button><button class="btn" id="btnInstallRive">Install Rive</button></div>
+            <div class="row"><button class="btn ghost" id="btnCopyLottie">Copy Lottie example</button><button class="btn ghost" id="btnCopyRive">Copy Rive example</button></div>
+            <p class="hint">Also optional: <b>GIF support</b> (<code>@remotion/gif</code>, show animated GIFs inside a video) and <b>media utilities</b> (<code>@remotion/media-utils</code>, audio waveforms and audio-reactive visuals).</p>
+            <div class="row"><button class="btn" id="btnInstallGif">Install GIF support</button><button class="btn" id="btnInstallMediaUtils">Install media utilities</button></div>
+            <div class="divider"></div>
+            <h3>3D with Three.js (optional)</h3>
+            <p class="hint">Real 3D scenes inside a video (<code>@remotion/three</code>, <code>three</code>, <code>@react-three/fiber</code>). Everything must be driven by the frame number, never by a live clock; the AI primer already says so. Plain projects are not affected.</p>
+            <div class="row"><button class="btn" id="btnInstallThree">Install 3D support</button><button class="btn ghost" id="btnCopyThree">Copy 3D example</button></div>
+            <div class="row"><label class="small muted" for="glMode">WebGL mode</label>
+              <select id="glMode" title="Auto uses ANGLE only when a composition imports @remotion/three"><option value="auto">Auto (recommended)</option><option value="angle">angle (GPU)</option><option value="swangle">swangle (CPU)</option><option value="egl">egl</option><option value="swiftshader">swiftshader</option><option value="vulkan">vulkan</option><option value="angle-egl">angle-egl</option></select></div>
+            <p class="small muted" id="threeStatus"></p>
+            <div class="divider"></div>
+            <h3>Reference footage &amp; images</h3>
+            <p class="hint">Keep visual references separate from production assets. They are stored in public/references/.</p>
+            <input id="referenceInput" type="file" multiple accept="image/*,video/*" hidden><button class="btn" id="btnPickReferences">Add references</button><div id="referenceGrid" class="reference-grid"></div>
+            <div class="divider"></div>
+            <h3>Fonts</h3><p class="hint">Upload local font files. Pastecut generates src/lib/fonts.generated.tsx; import LocalFonts and render it once in your composition.</p>
+            <input id="fontInput" type="file" multiple accept=".ttf,.otf,.woff,.woff2" hidden><button class="btn" id="btnPickFonts">Add local fonts</button><div id="fontList" class="list"></div>
+            <div class="divider"></div><h3>Google Fonts suggestions</h3>
+            <p class="hint">Optional: installs the matching Remotion helper. Google Fonts need an internet connection when loaded; uploaded local fonts work offline.</p>
+            <div class="row"><button class="btn" id="btnInstallGoogleFonts">Install Google Fonts helper</button></div>
+            <label class="field">Suggested font<select id="googleFontSuggestion"><option value="Roboto">Roboto · versatile sans</option><option value="Montserrat">Montserrat · geometric sans</option><option value="Poppins">Poppins · rounded sans</option><option value="Oswald">Oswald · condensed display</option><option value="Lato">Lato · humanist sans</option><option value="Merriweather">Merriweather · readable serif</option><option value="PlayfairDisplay">Playfair Display · editorial serif</option><option value="TitanOne">Titan One · bold display</option></select></label>
+            <button class="btn ghost" id="btnCopyGoogleFont">Copy Remotion import snippet</button>
+          </details>
+          <details class="card">
+            <summary class="h3sum">All source files</summary>
+            <div id="fileList" class="list"></div>
+          </details>
+          <details class="card">
+            <summary class="h3sum">History</summary>
+            <div id="historyList" class="list"></div>
+            <div class="row">
+              <button id="btnOpenProject" class="btn ghost">Open project folder</button>
+            </div>
+          </details>
+        </section>
+
+        <!-- RENDER -->
+        <section class="tab" id="tab-render" hidden>
+          <div class="card">
+            <h3>Render</h3>
+            <label class="field">Composition
+              <select id="rComp"></select>
+            </label>
+            <div class="grid2">
+              <label class="field">Type
+                <select id="rMode"><option value="video">Video</option><option value="still">Single frame (PNG)</option></select>
+              </label>
+              <label class="field" id="rCodecWrap">Format
+                <select id="rCodec">
+                  <optgroup label="Normal video">
+                    <option value="h264">MP4 (H.264)</option>
+                    <option value="h265">MP4 (H.265)</option>
+                    <option value="vp9">WebM (VP9)</option>
+                    <option value="prores">MOV (ProRes)</option>
+                    <option value="gif">GIF</option>
+                  </optgroup>
+                  <optgroup label="Transparent (alpha)">
+                    <option value="png_mov">MOV · PNG alpha (try first in VideoPad)</option>
+                    <option value="alpha_prores">MOV · ProRes 4444 alpha (Premiere / After Effects)</option>
+                    <option value="alpha_vp9">WebM · VP9 alpha (browsers, OBS)</option>
+                    <option value="sequence">PNG sequence (folder of images)</option>
+                  </optgroup>
+                </select>
+              </label>
+              <label class="field" id="rFrameWrap" hidden>Frame number
+                <input id="rFrame" type="number" min="0" value="0">
+              </label>
+            </div>
+            <p class="hint" id="rFormatHint"></p>
+            <details class="fold">
+              <summary>More options</summary>
+              <div class="grid2">
+                <label class="field">Size
+                  <select id="rScale">
+                    <option value="1">Full size</option>
+                    <option value="0.5">Half size (fast draft)</option>
+                    <option value="0.25">Quarter size</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                  </select>
+                </label>
+                <label class="field" id="rFramesWrap">Frames (optional)
+                  <input id="rFrames" type="text" placeholder="0-89">
+                </label>
+                <label class="field">Background
+                  <select id="rBackground"><option value="auto">Auto (follow the composition)</option><option value="opaque">Opaque</option><option value="transparent">Transparent</option></select>
+                </label>
+              </div>
+              <label class="check" title="Render the picture without sound. Use this when the voice and music go into your video editor from the Export tab."><input type="checkbox" id="rMuted"> Mute audio (silent picture, for editors)</label>
+            </details>
+            <div class="row">
+              <button id="btnRender" class="btn primary">Render</button>
+              <button id="btnCancelRender" class="btn ghost" hidden>Cancel</button>
+            </div>
+            <div id="renderProgress" class="progress" hidden><div class="bar"></div><span class="small"></span></div>
+            <div id="renderResult" class="result-line"></div>
+          </div>
+
+          <div class="card">
+            <h3>Finished renders</h3>
+            <div id="renderList" class="list"></div>
+            <video id="player" controls hidden></video>
+            <div class="row"><button id="btnOpenRenders" class="btn ghost">Open renders folder</button></div>
+          </div>
+
+          <details class="card" id="batchCard">
+            <summary class="h3sum">Batch: several compositions or sizes</summary>
+            <p class="hint">Queue several compositions and aspect ratios. They render one after another, so your machine is not overloaded.</p>
+            <label class="field">Quick preset (fills in the sizes, format and folder below)
+              <select id="rPreset"><option value="">Custom settings</option><option value="youtube">YouTube · 1080p</option><option value="tiktok">TikTok / Shorts · 9:16</option><option value="instagram">Instagram · 4:5</option><option value="square">Square · 1:1</option><option value="gif">GIF · 16:9</option><option value="draft">Draft · half size</option></select>
+            </label>
+            <label class="field">Saved pack
+              <select id="rPackSelect"><option value="">Choose a pack…</option></select>
+            </label>
+            <div id="rBatchComps" class="checklist"></div>
+            <div class="row"><input id="rPackName" type="text" placeholder="Pack name (e.g. Transitions)"><button id="btnSavePack" class="btn ghost">Save selection as pack</button></div>
+            <div class="divider"></div>
+            <div class="field">Aspect variants</div>
+            <div class="grid2">
+              <label class="check"><input type="checkbox" class="rRatio" value="1920x1080" checked> 16:9 · 1920×1080</label>
+              <label class="check"><input type="checkbox" class="rRatio" value="1080x1920"> 9:16 · 1080×1920</label>
+              <label class="check"><input type="checkbox" class="rRatio" value="1080x1080"> 1:1 · 1080×1080</label>
+              <label class="check"><input type="checkbox" class="rRatio" value="1080x1350"> 4:5 · 1080×1350</label>
+            </div>
+            <div class="grid2">
+              <label class="field">Batch format
+                <select id="rBatchFormat">
+                  <optgroup label="Normal video"><option value="h264">MP4 (H.264)</option><option value="vp9">WebM (VP9)</option><option value="gif">GIF</option></optgroup>
+                  <optgroup label="Transparent (alpha)"><option value="png_mov">MOV · PNG alpha</option><option value="alpha_prores">MOV · ProRes 4444 alpha</option><option value="alpha_vp9">WebM · VP9 alpha</option><option value="sequence">PNG sequence</option></optgroup>
+                </select>
+              </label>
+              <label class="field">Background
+                <select id="rBatchBackground"><option value="auto">Auto</option><option value="opaque">Opaque</option><option value="transparent">Transparent</option></select>
+              </label>
+            </div>
+            <label class="field">Output folder name <input id="rBatchFolder" type="text" placeholder="e.g. Social exports"></label>
+            <label class="check"><input type="checkbox" id="rSkipExisting" checked> Skip outputs that already exist (so a stopped batch can resume)</label>
+            <div class="row"><button id="btnPreviewVariants" class="btn ghost">Preview sizes (frame 0)</button><button id="btnRenderBatch" class="btn primary">Render selected</button><button id="btnCancelBatch" class="btn ghost" hidden>Cancel queue</button></div>
+            <div id="renderQueueSummary" class="hint"></div>
+            <div class="divider"></div>
+            <div class="field">Size preview sheet</div>
+            <div id="variantPreviewGrid" class="variant-grid"><div class="empty">No size previews yet.</div></div>
+          </details>
+        </section>
+
+        <!-- VOICE and EXPORT: built by web/voice.js -->
+        <section class="tab" id="tab-voice" hidden></section>
+        <section class="tab" id="tab-export" hidden></section>
+        <section class="tab" id="tab-sfx" hidden></section>
+        <section class="tab" id="tab-music" hidden></section>
+      </aside>
+
+      <div id="splitter" class="splitter" role="separator" aria-orientation="vertical" aria-label="Resize the side panel and the live preview" tabindex="0" title="Drag to resize. Double-click to reset."></div>
+
+      <section class="stage">
+        <div class="stage-bar">
+          <span id="previewTitle">Live preview</span>
+          <span class="grow"></span>
+          <a id="openPreview" class="link" target="_blank" rel="noopener" hidden>Open in a new tab</a>
+        </div>
+        <div class="frame">
+          <iframe id="preview" title="Remotion preview"></iframe>
+          <div id="placeholder" class="placeholder"></div>
+        </div>
+        <div class="logs" id="logs">
+          <div class="logs-head">
+            <button id="logToggle" class="link">Log</button><span id="logDot" class="dot" hidden></span>
+            <span class="grow"></span>
+            <button id="logClear" class="link">Clear</button>
+          </div>
+          <div id="logBody" class="logs-body"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== APPEARANCE SETTINGS DIALOG ==================== -->
+  <dialog id="settingsDlg" class="settings-dlg">
+    <div class="viewer-head">
+      <b>Appearance</b>
+      <span class="grow"></span>
+      <button id="settingsClose" class="btn ghost">Done</button>
+    </div>
+    <div class="dlg-body settings-body">
+      <div class="setting-block">
+        <div class="setting-head"><span class="setting-label">Style</span><span id="shapeLabel" class="mono small muted"></span></div>
+        <div class="seg-control two" id="shapeSeg">
+          <button type="button" class="seg-btn" data-shape="round">Rounded &middot; pills</button>
+          <button type="button" class="seg-btn" data-shape="sharp">Sustainable &middot; straight edges</button>
+        </div>
+        <p id="shapeHint" class="hint small" style="margin:0"></p>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">Theme Mode</div>
+        <div class="seg-control" id="themeSeg">
+          <button type="button" class="seg-btn" data-theme="original">Original</button>
+          <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+          <button type="button" class="seg-btn" data-theme="light">Light</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-head">
+          <span class="setting-label">Accent Color</span>
+          <button type="button" id="accentReset" class="link small">Reset</button>
+        </div>
+        <div class="tint-row">
+          <button type="button" class="accent-swatch" data-accent="#f0cb45" title="Pastecut Yellow" style="background:#f0cb45"></button>
+          <button type="button" class="accent-swatch" data-accent="#5b9bff" title="Electric Blue" style="background:#5b9bff"></button>
+          <button type="button" class="accent-swatch" data-accent="#4ade9a" title="Emerald" style="background:#4ade9a"></button>
+          <button type="button" class="accent-swatch" data-accent="#ff6b7a" title="Coral" style="background:#ff6b7a"></button>
+          <button type="button" class="accent-swatch" data-accent="#b48cff" title="Lavender" style="background:#b48cff"></button>
+          <label class="tint-custom" title="Custom accent color">
+            <input type="color" id="accentPicker" value="#f0cb45">
+            <span class="small muted">Custom</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-block" id="glassBlock">
+        <div class="setting-head">
+          <span class="setting-label">Liquid Glass</span>
+          <span id="glassLevelLabel" class="mono small muted">Matte glass</span>
+        </div>
+        <input id="glassSlider" type="range" min="0" max="4" step="1" value="2" class="glass-slider" aria-label="Liquid glass level">
+        <div class="slider-ticks">
+          <span>Solid</span>
+          <span>Frosted</span>
+          <span>Matte</span>
+          <span>Liquid</span>
+          <span>Pure</span>
+        </div>
+        <p id="glassHint" class="hint small" style="margin:0"></p>
+      </div>
+
+      <div class="setting-block" id="tintBlock">
+        <div class="setting-head">
+          <span class="setting-label">Glass Tint</span>
+          <button type="button" id="tintReset" class="link small">Reset</button>
+        </div>
+        <div class="tint-row">
+          <button type="button" class="tint-swatch" data-tint="neutral" title="Neutral" style="background:linear-gradient(135deg,#8c95b0,#495066)"></button>
+          <button type="button" class="tint-swatch" data-tint="#f0cb45" title="Yellow" style="background:#f0cb45"></button>
+          <button type="button" class="tint-swatch" data-tint="#7aa7ff" title="Ice Blue" style="background:#7aa7ff"></button>
+          <button type="button" class="tint-swatch" data-tint="#62d6a5" title="Mint" style="background:#62d6a5"></button>
+          <button type="button" class="tint-swatch" data-tint="#ff7a85" title="Rose" style="background:#ff7a85"></button>
+          <label class="tint-custom" title="Custom tint color">
+            <input type="color" id="tintPicker" value="#f0cb45">
+            <span class="small muted">Custom</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-foot">
+        <button type="button" id="btnSettingsGuide" class="link small">Open the guide</button>
+        <button type="button" id="btnPrefsReset" class="link small">Reset appearance</button>
+      </div>
+      <p class="credit-line small muted">Pastecut &middot; made by <a class="link" href="https://github.com/altzotify-cell" target="_blank" rel="noopener noreferrer">altzotify</a></p>
+    </div>
+  </dialog>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <dialog id="viewer">
+    <div class="viewer-head"><b id="viewerTitle"></b><span class="grow"></span><button id="viewerCopy" class="btn">Copy</button><button id="viewerClose" class="btn ghost">Close</button></div>
+    <pre id="viewerBody"></pre>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script src="projects.js"></script>
+  <script src="voice.js"></script>
+  <script src="sfx.js"></script>
+  <script src="music.js"></script>
+  <script src="guide.js"></script>
+  <script src="glass.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+    dv = default_video()
+
+    if args.skip:
+        shots[sid] = {"status": "skipped"}
+        save_shots(shots)
+        write_shot_manifest(segs, dv)
+        print(json.dumps({"id": sid, "status": "skipped"}))
+        return
+
+    if args.file:
+        if not os.path.isfile(args.file):
+            die(f"File not found: {args.file}")
+        ext = os.path.splitext(args.file)[1].lower()
+        dest_dir = IMAGES_DIR if ext in IMAGE_EXTS else FOOTAGE_DIR
+        os.makedirs(dest_dir, exist_ok=True)
+        dest = os.path.join(dest_dir, sid + ext)
+        shutil.copyfile(args.file, dest)
+        shots[sid] = {"status": "done", "file": dest, "url": "", "note": "uploaded file"}
+        save_shots(shots)
+        write_shot_manifest(segs, dv)
+        info = probe_media(dest)
+        print(json.dumps({"id": sid, "status": "done", "file": dest,
+                          "dur": round(info["dur"], 1), "w": info["w"], "h": info["h"]}))
+        return
+
+    if not args.url:
+        die("Provide --url (with optional --range 'a-b'), --file, or --skip.")
+
+    url = args.url.strip()
+    a, b = None, None
+    if args.range:
+        a, b = parse_range(args.range)
+
+    if os.path.splitext(url.split("?")[0])[1].lower() in IMAGE_EXTS:
+        try:
+            import requests
+            r = requests.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+            ext = os.path.splitext(url.split("?")[0])[1].lower()
+            os.makedirs(IMAGES_DIR, exist_ok=True)
+            dest = os.path.join(IMAGES_DIR, sid + ext)
+            with open(dest, "wb") as f:
+                f.write(r.content)
+            shots[sid] = {"status": "done", "file": dest, "url": url}
+            save_shots(shots)
+            write_shot_manifest(segs, dv)
+            print(json.dumps({"id": sid, "status": "done", "file": dest}))
+            return
+        except Exception as e:
+            die(f"image download failed: {e}")
+
+    path = download_clip(url, sid, a, b)
+    if not path:
+        die(f"download failed for {url}")
+    info = probe_media(path)
+    shots[sid] = {"status": "done", "file": path, "url": url, "in": a or "", "out": b or ""}
+    save_shots(shots)
+    if not a and info["dur"] > 90:
+        index_file(path, True, label=sid)
+    write_shot_manifest(segs, dv)
+    print(json.dumps({"id": sid, "status": "done", "file": path,
+                      "dur": round(info["dur"], 1), "w": info["w"], "h": info["h"]}))
+
+
+def write_shot_manifest(segs, dv, items=None):
+    """shot_manifest.csv: one row per segment - where its picture comes from."""
+    shots = load_shots()
+    rows = []
+    for s in segs:
+        m = seg_media(s, dv)
+        sh = s.get("shot") or {}
+        meta = shots.get(s["id"], {})
+        rows.append([s["id"], "OK" if m["kind"] != "slate" else "MISSING", m["kind"],
+                     m.get("file", ""), fmt_mmss(m["start"]) if m["kind"] == "video" else "",
+                     meta.get("url", ""), sh.get("description", ""), "; ".join(sh.get("queries") or []),
+                     sh.get("fallback", "")])
+    with open(SHOT_CSV, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "status", "type", "file", "in", "url", "description", "queries", "fallback"])
+        w.writerows(rows)
+    print(f"[+] {SHOT_CSV}: {sum(1 for r in rows if r[1] == 'OK')} ok, "
+          f"{sum(1 for r in rows if r[1] == 'MISSING')} missing")
+
+
+# ====================================================================
+# STEP 3: TTS (Edge / ElevenLabs / MiniMax)
+# ====================================================================
+EDGE_VOICES = [
+    ("en-US-ChristopherNeural", "Christopher (classic recap narrator)"),
+    ("en-US-GuyNeural", "Guy (natural / documentary)"),
+    ("en-US-EricNeural", "Eric (deep / serious)"),
+    ("en-US-JennyNeural", "Jenny (clear female narrator)"),
+]
+MINIMAX_VOICES = [
+    ("male-qn-qingse", "Male Qingse (calm & clear narrator)"),
+    ("presenter_male", "Presenter Male (broadcast voice)"),
+    ("Wise_Woman", "Wise Woman (mature narrative)"),
+    ("audiobook_male_1", "Audiobook Male (deep storyteller)"),
+]
+KOKORO_VOICES = [   # every English voice in the Kokoro v1.0 model (same list as the hexgrad demo space)
+    ("af_heart", "Heart - US female, warm (default of the demo)"), ("af_bella", "Bella - US female, expressive"),
+    ("af_nicole", "Nicole - US female, soft"), ("af_sarah", "Sarah - US female, clear"),
+    ("af_aoede", "Aoede - US female"), ("af_kore", "Kore - US female"), ("af_alloy", "Alloy - US female"),
+    ("af_nova", "Nova - US female"), ("af_sky", "Sky - US female"), ("af_jessica", "Jessica - US female"),
+    ("af_river", "River - US female"),
+    ("am_michael", "Michael - US male, narrator"), ("am_fenrir", "Fenrir - US male, deep"),
+    ("am_puck", "Puck - US male, lively"), ("am_adam", "Adam - US male"), ("am_echo", "Echo - US male"),
