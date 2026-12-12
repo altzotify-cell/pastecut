@@ -1,0 +1,22 @@
+{
+  "name": "pastecut-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared Remotion install used by every project in projects/. Pastecut adds packages here.",
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/layout-utils": "4.0.547",
+    "@remotion/motion-blur": "4.0.547",
+    "@remotion/noise": "4.0.547",
+    "@remotion/paths": "4.0.547",
+    "@remotion/shapes": "4.0.547",
+    "@remotion/transitions": "4.0.547",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "typescript": "5.9.3"
+  }
+}

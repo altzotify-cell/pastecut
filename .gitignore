@@ -1,0 +1,23 @@
+node_modules/
+.history/
+engine/node_modules/
+projects/node_modules
+projects/*/renders/*
+projects/*/exports/*
+trash/
+project-zips/
+backup-build5/
+
+# voice module (local, private, large)
+keys.env
+venvs/
+models/
+library/voices/*
+!library/voices/.gitkeep
+voices/*
+.voicelab/
+
+# Local SFX library (generated starter sounds and user-owned audio)
+library/sfx/*
+!library/sfx/.gitkeep
+!library/sfx/README.md

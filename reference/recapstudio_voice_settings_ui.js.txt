@@ -1,0 +1,201 @@
+    if (j.error) { toast(j.error); return; }
+    state.bootstrap.voice_files = j.voice_files || [];
+    document.getElementById(inputId).value = j.file.replace(/\.[^.]+$/, "");
+    const dl = document.getElementById(listId);
+    if (dl) {
+      const have = Array.from(dl.options).map(o => o.value);
+      (j.voice_files || []).forEach(n => { const b = n.replace(/\.[^.]+$/, ""); if (!have.includes(b)) dl.insertAdjacentHTML("beforeend", '<option value="' + esc(b) + '">'); });
+    }
+    voiceRefUploaded(inputId, j.file.replace(/\.[^.]+$/, ""));
+    toast("Saved to voices/" + j.file + " ✓" + (j.note ? " " + j.note : ""));
+  } catch (e) { toast("Upload failed: " + e); }
+  input.value = "";
+}
+
+function cbVariantChange(p) {
+  const v = document.getElementById(p + "CbVariant").value;
+  document.getElementById(p + "CbLangRow").classList.toggle("hidden", v !== "multilingual");
+  document.getElementById(p + "CbEmoRow").classList.toggle("hidden", v === "turbo" || v === "nano");
+}
+
+/* ---- shared voice controls (project Voice tab + Voice Lab) ---- */
+// field helpers: a label, the control, one line of help underneath
+function vField(label, control, hint, cls) {
+  return '<div class="field' + (cls ? " " + cls : "") + '"><div class="field-head">' + label + '</div>' + control + (hint ? '<div class="field-hint">' + hint + '</div>' : "") + '</div>';
+}
+// a slider that shows its value; the <input> keeps the id the save code reads, and a saved value outside the range widens the range
+function vSlider(id, label, value, o) {
+  const v = parseFloat(value);
+  const cur = isNaN(v) ? o.def : v;
+  const lo = Math.min(o.min, cur), hi = Math.max(o.max, cur);
+  return '<div class="field"><div class="field-head"><span>' + label + '</span><output id="' + id + 'Out">' + esc(String(cur)) + (o.unit || "") + '</output></div>' +
+    '<input type="range" id="' + id + '" min="' + lo + '" max="' + hi + '" step="' + o.step + '" value="' + cur + '" ' +
+      'oninput="document.getElementById(\'' + id + 'Out\').textContent=this.value+\'' + (o.unit || "") + '\'">' +
+    (o.hint ? '<div class="field-hint">' + o.hint + '</div>' : "") + '</div>';
+}
+function vTune(inner, title) {
+  return '<details class="tune"><summary>' + (title || "Fine-tuning") + '</summary><div class="tune-grid">' + inner + '</div></details>';
+}
+function vNote(inner) {
+  return '<details class="tune note"><summary>About this engine</summary><div class="tune-text">' + inner + '</div></details>';
+}
+function vWarn(msg) { return '<div class="alert">' + msg + '</div>'; }
+
+function ttsControlsHTML(p, t, engine) {
+  const bs = state.bootstrap;
+  const opts = (list, cur) => list.map(v => '<option value="' + v[0] + '"' + (v[0] === cur ? " selected" : "") + '>' + esc(v[1]) + '</option>').join("");
+  const hid = (e) => (engine === e ? "" : "hidden");
+  const num = (v, d) => (v != null ? v : d);
+  const cbVar = t.chatterbox_variant || "turbo";
+  return (
+    '<div id="' + p + 'Edge" class="' + hid("edge") + '">' +
+      vField("Voice", '<select id="' + p + 'EdgeVoice">' + opts(bs.edge_voices, t.edge_voice) + '</select>') +
+      vField("Rate", '<input id="' + p + 'EdgeRate" value="' + esc(t.edge_rate || "+0%") + '">', 'Like <code>+10%</code> (faster) or <code>-10%</code> (slower).') +
+    '</div>' +
+
+    '<div id="' + p + 'Kokoro" class="' + hid("kokoro") + '">' +
+      vField("Voice", '<select id="' + p + 'KokoroVoice">' + opts(bs.kokoro_voices, t.kokoro_voice || "am_michael") + '</select>') +
+      vSlider(p + "KokoroSpeed", "Speed", num(t.kokoro_speed, 1.0), {min: 0.6, max: 1.6, step: 0.05, def: 1.0, unit: "×", hint: "1.0 is normal, 1.15 is brisker."}) +
+      vTune(
+        vField("Blend in a second voice", '<select id="' + p + 'KokoroVoice2"><option value="">none</option>' + opts(bs.kokoro_voices, t.kokoro_voice2 || "") + '</select>', "Optional: mixes two voices into a new one.") +
+        vSlider(p + "KokoroMix", "How much of voice 2", num(t.kokoro_mix, 0), {min: 0, max: 100, step: 5, def: 0, unit: "%", hint: "0 = off. 30 to 50 gives an in-between voice."}) +
+        vSlider(p + "KokoroPS", "Pause after a sentence", num(t.kokoro_sentence_pause, 0.25), {min: 0, max: 1, step: 0.05, def: 0.25, unit: " s", hint: "Lower sounds more conversational."}) +
+        vSlider(p + "KokoroPC", "Pause after a comma", num(t.kokoro_clause_pause, 0.1), {min: 0, max: 0.6, step: 0.05, def: 0.1, unit: " s"})
+      ) +
+      (bs.tools.kokoro ? "" : vWarn("kokoro-onnx is missing: run SETUP.bat.")) +
+      vNote("Runs on your PC. The first run downloads the ~350 MB model once. No audio tags: they are stripped.") +
+    '</div>' +
+
+    '<div id="' + p + 'Chatter" class="' + hid("chatterbox") + '">' +
+      vField("Model", '<select id="' + p + 'CbVariant" onchange="cbVariantChange(\'' + p + '\')">' + opts(bs.chatterbox_variants, cbVar) + '</select>') +
+      '<div id="' + p + 'CbLangRow" class="' + (cbVar === "multilingual" ? "" : "hidden") + '">' +
+        vField("Language", '<select id="' + p + 'CbLang">' + opts(bs.chatterbox_langs, t.chatterbox_language || "en") + '</select>') + '</div>' +
+      vField("Reference voice", voiceRefField(p + "CbVoice", p + "CbList", t.chatterbox_voice || "", bs.voice_files), "Clone any voice from a 5 to 15 s clip, best as .wav. Blank = the built-in voice.") +
+      vSlider(p + "CbSpeed", "Speed", num(t.chatterbox_speed, 1.0), {min: 0.6, max: 1.6, step: 0.05, def: 1.0, unit: "×"}) +
+      vTune(
+        '<div id="' + p + 'CbEmoRow" class="tune-pair ' + (["turbo", "nano"].includes(cbVar) ? "hidden" : "") + '">' +
+          vSlider(p + "CbExag", "Exaggeration", num(t.chatterbox_exaggeration, 0.5), {min: 0, max: 2, step: 0.05, def: 0.5, hint: "0.25 flat · 0.5 normal · 1+ dramatic."}) +
+          vSlider(p + "CbCfg", "Pacing (CFG)", num(t.chatterbox_cfg_weight, 0.5), {min: 0, max: 1, step: 0.05, def: 0.5, hint: "Lower = slower, more deliberate."}) +
+        '</div>' +
+        vSlider(p + "CbTemp", "Variation (temperature)", num(t.chatterbox_temperature, 0.8), {min: 0.1, max: 1.5, step: 0.05, def: 0.8}) +
+        vSlider(p + "CbPause", "Pause between sentences", num(t.chatterbox_sentence_pause, 0.25), {min: 0, max: 1.5, step: 0.05, def: 0.25, unit: " s"}) +
+        vField("Seed", '<input type="number" id="' + p + 'CbSeed" value="' + esc(num(t.chatterbox_seed, 0)) + '">', "0 = random. A fixed number repeats the same take.") +
+        vField("Device", '<select id="' + p + 'CbDevice">' + ["auto", "cuda", "mps", "cpu"].map(d => '<option' + (((t.chatterbox_device || "auto") === d) ? " selected" : "") + '>' + d + '</option>').join("") + '</select>') +
+        '<label class="chk tune-wide"><input type="checkbox" id="' + p + 'CbNorm"' + (t.tts_normalize === false ? "" : " checked") + '> Level every clip to the same loudness</label>'
+      ) +
+      (bs.tools.chatterbox ? "" : vWarn("Not installed: run SETUP.bat, pick Chatterbox, then reload this page.")) +
+      vNote('Runs on your PC (an NVIDIA GPU is strongly recommended). <b>Nano and Turbo</b> perform tags written in the script: ' +
+        bs.chatterbox_tags.map(x => '<code>[' + x + ']</code>').join(" ") +
+        ' (set the project voice style to light/heavy). <code>[pause]</code> works on every model. Output carries Resemble AI\'s inaudible Perth watermark.') +
+    '</div>' +
+
+    '<div id="' + p + 'Pocket" class="' + hid("pocket") + '">' +
+      vField("Voice", pocketVoiceField(p, t.pocket_voice || "alba", bs.pocket_voices, bs.voice_files), "A built-in voice, one of your clips, or Custom to clone from a path / hf:// link.") +
+      vSlider(p + "PkSpeed", "Speed", num(t.pocket_speed, 1.0), {min: 0.6, max: 1.6, step: 0.05, def: 1.0, unit: "×"}) +
+      vTune(
+        vSlider(p + "PkTemp", "Variation (temperature)", num(t.pocket_temperature, 0.7), {min: 0.1, max: 1.5, step: 0.05, def: 0.7}) +
+        vSlider(p + "PkSteps", "Quality steps", num(t.pocket_lsd_steps, 1), {min: 1, max: 8, step: 1, def: 1, hint: "1 is fast, 3 to 5 is cleaner."}) +
+        vSlider(p + "PkEos", "Stop sensitivity", num(t.pocket_eos_threshold, -4.0), {min: -8, max: 0, step: 0.5, def: -4, hint: "-4 default. Higher ends sooner."}) +
+        vSlider(p + "PkPause", "Pause between sentences", num(t.pocket_sentence_pause, 0.25), {min: 0, max: 1.5, step: 0.05, def: 0.25, unit: " s"}) +
+        '<label class="chk tune-wide"><input type="checkbox" id="' + p + 'PkNorm"' + (t.tts_normalize === false ? "" : " checked") + '> Level every clip to the same loudness</label>'
+      ) +
+      (bs.tools.pocket ? "" : vWarn("Not installed: run SETUP.bat, pick Pocket TTS, then reload this page.")) +
+      vNote('Tiny 100M model that runs faster than real time on a normal CPU. English only, no emotion tags (they are stripped); <code>[pause]</code> works. ' +
+        'Cloning needs only a short clean clip, best as a 16-bit <b>.wav</b> (Upload clip converts mp3/m4a/flac/ogg for you). If you see <i>soundfile is required</i>, see the guide: Clip format.') +
+    '</div>' +
+
+    '<div id="' + p + 'Mini" class="' + hid("minimax") + '">' +
+      vField("Voice", '<select id="' + p + 'MiniVoice">' + opts(bs.minimax_voices, t.minimax_voice) + '</select>') +
+    '</div>' +
+
+    '<div id="' + p + 'Eleven" class="' + hid("elevenlabs") + '">' +
+      vField("Voice ID", '<div class="inline"><input id="' + p + 'ElVoice" value="' + esc(t.elevenlabs_voice_id || "") + '" placeholder="voice id">' +
+        '<button class="btn small" onclick="fetchElevenLabsVoices(\'' + p + '\')">Fetch my voices</button></div>') +
+      vField("Model", '<input id="' + p + 'ElModel" value="' + esc(t.elevenlabs_model || "eleven_v3") + '">', "<code>eleven_v3</code> understands [tags] like [excited].") +
+      vTune(vSlider(p + "ElStab", "Stability", num(t.elevenlabs_stability, 0.5), {min: 0, max: 1, step: 0.05, def: 0.5, hint: "Lower is more expressive, higher is steadier."})) +
+    '</div>'
+  );
+}
+
+function ttsEngineChange(p) {
+  const e = document.getElementById(p + "Engine").value;
+  document.getElementById(p + "Edge").classList.toggle("hidden", e !== "edge");
+  document.getElementById(p + "Mini").classList.toggle("hidden", e !== "minimax");
+  document.getElementById(p + "Kokoro").classList.toggle("hidden", e !== "kokoro");
+  document.getElementById(p + "Chatter").classList.toggle("hidden", e !== "chatterbox");
+  document.getElementById(p + "Pocket").classList.toggle("hidden", e !== "pocket");
+  document.getElementById(p + "Eleven").classList.toggle("hidden", e !== "elevenlabs");
+}
+
+function readTts(p) {
+  const g = (id) => document.getElementById(p + id).value;
+  const engine = g("Engine");
+  const tts = { engine };
+  if (engine === "edge") {
+    tts.edge_voice = g("EdgeVoice");
+    tts.edge_rate = g("EdgeRate");
+  } else if (engine === "kokoro") {
+    tts.kokoro_voice = g("KokoroVoice");
+    tts.kokoro_speed = parseFloat(g("KokoroSpeed")) || 1.0;
+    tts.kokoro_voice2 = g("KokoroVoice2");
+    tts.kokoro_mix = parseFloat(g("KokoroMix")) || 0;
+    const ps = parseFloat(g("KokoroPS")), pc = parseFloat(g("KokoroPC"));
+    tts.kokoro_sentence_pause = isNaN(ps) ? 0.25 : ps;
+    tts.kokoro_clause_pause = isNaN(pc) ? 0.1 : pc;
+  } else if (engine === "chatterbox") {
+    const n = (id, d) => { const v = parseFloat(g(id)); return isNaN(v) ? d : v; };
+    tts.chatterbox_variant = g("CbVariant");
+    tts.chatterbox_language = g("CbLang");
+    tts.chatterbox_voice = g("CbVoice").trim();
+    tts.chatterbox_exaggeration = n("CbExag", 0.5);
+    tts.chatterbox_cfg_weight = n("CbCfg", 0.5);
+    tts.chatterbox_temperature = n("CbTemp", 0.8);
+    tts.chatterbox_speed = n("CbSpeed", 1.0);
+    tts.chatterbox_seed = Math.round(n("CbSeed", 0));
+    tts.chatterbox_sentence_pause = n("CbPause", 0.25);
+    tts.chatterbox_device = g("CbDevice");
+    tts.tts_normalize = document.getElementById(p + "CbNorm").checked;
+  } else if (engine === "pocket") {
+    const n = (id, d) => { const v = parseFloat(g(id)); return isNaN(v) ? d : v; };
+    tts.pocket_voice = g("PkVoice").trim() || "alba";
+    tts.pocket_temperature = n("PkTemp", 0.7);
+    tts.pocket_lsd_steps = Math.max(1, Math.round(n("PkSteps", 1)));
+    tts.pocket_eos_threshold = n("PkEos", -4.0);
+    tts.pocket_speed = n("PkSpeed", 1.0);
+    tts.pocket_sentence_pause = n("PkPause", 0.25);
+    tts.tts_normalize = document.getElementById(p + "PkNorm").checked;
+  } else if (engine === "minimax") {
+    tts.minimax_voice = g("MiniVoice");
+  } else {
+    tts.elevenlabs_voice_id = g("ElVoice").trim();
+    tts.elevenlabs_model = g("ElModel").trim();
+    tts.elevenlabs_stability = parseFloat(g("ElStab") || "0.5");
+  }
+  return { engine, tts };
+}
+
+function ttsLabel(engine, t) {
+  if (engine === "edge") return "Edge · " + (t.edge_voice || "");
+  if (engine === "kokoro") return "Kokoro · " + (t.kokoro_voice || "") + (t.kokoro_voice2 && t.kokoro_mix > 0 ? " + " + t.kokoro_voice2 + " " + t.kokoro_mix + "%" : "") + " · ×" + (t.kokoro_speed || 1);
+  if (engine === "chatterbox") return "Chatterbox " + (t.chatterbox_variant || "turbo") + " · " + (t.chatterbox_voice || "built-in") + (t.chatterbox_speed && t.chatterbox_speed != 1 ? " · ×" + t.chatterbox_speed : "");
+  if (engine === "pocket") return "Pocket TTS · " + (t.pocket_voice || "alba") + (t.pocket_speed && t.pocket_speed != 1 ? " · ×" + t.pocket_speed : "");
+  if (engine === "minimax") return "MiniMax · " + (t.minimax_voice || "");
+  return "ElevenLabs · " + (t.elevenlabs_voice_id || "") + " · " + (t.elevenlabs_model || "");
+}
+
+/* ---- speak text in the browser (used by Voice Lab and the project Voice tab) ---- */
+async function speakText(text, engine, tts, extra) {
+  const body = { engine, text, tts: Object.assign({}, tts, extra || {}) };
+  return await apiPost("/api/voicelab/say", body);
+}
+
+function playerHTML(item, autoplay) {
+  return '<div class="play-item"><div class="play-meta"><b>' + esc(item.label) + '</b></div>' +
+    (item.text ? '<div class="muted play-text">' + esc(item.text.length > 220 ? item.text.slice(0, 220) + "…" : item.text) + '</div>' : "") +
+    '<audio controls ' + (autoplay ? "autoplay " : "") + 'src="' + item.url + '"></audio>' +
+    '<a class="btn small ghost" href="' + item.url + '?download=1" download>⬇ mp3</a></div>';
+}
+
+/* ---- project Voice tab: hear it right here ---- */
+async function hearHere() {
+  const { engine, tts } = readTts("v");

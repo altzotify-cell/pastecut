@@ -1,0 +1,19 @@
+{
+  "name": "Default",
+  "kind": "blank",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "transparent": false,
+  "brand": {
+    "colors": [],
+    "fonts": {
+      "heading": "",
+      "body": ""
+    },
+    "logo": "",
+    "tone": ""
+  },
+  "notes": "",
+  "created": 1796321268854
+}
