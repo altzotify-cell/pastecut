@@ -64,7 +64,9 @@ Open the **Render** tab, pick the composition, choose a format, and click **Rend
 
 **Overlays in the Export tab.** Card 2 lists transparent .mov / .webm renders. Tick the ones to place above the picture and set each start time; each gets its own track (V2, V3, ...) in the Premiere XML and the VideoPad project.
 
-**Render packs and variants.** Tick multiple compositions, choose one or more aspect ratios (16:9, 9:16, 1:1, 4:5), then render the selection. Pastecut renders one item at a time, continues past failures, and can skip existing outputs when you resume a batch. Save a selection as a named pack and load it later. Use **Preview sizes (frame 0)** first to render a contact sheet of stills and compare crops before spending time on full videos. Width and height are overridden at render time; your source composition files are not rewritten. For the best results, design responsive compositions using `useVideoConfig()` rather than fixed pixel positions.
+**Preview quality.** The selector above the live preview (25% to 200%) makes the preview lighter or sharper. It only affects the preview and the "Open in a new tab" page, never your renders, and compositions still see their real width and height. Use 25 to 50% when a heavy composition makes playback stutter.
+
+**Render packs and variants.** Tick multiple compositions (use Select all / Select none, and Refresh list if something you added is missing), choose one or more aspect ratios (16:9, 9:16, 1:1, 4:5), then render the selection. Pastecut renders one item at a time, continues past failures, and can skip existing outputs when you resume a batch. Save a selection as a named pack and load it later. Use **Preview sizes (frame 0)** first to render a contact sheet of stills and compare crops before spending time on full videos. Width and height are overridden at render time; your source composition files are not rewritten. For the best results, design responsive compositions using `useVideoConfig()` rather than fixed pixel positions.
 
 ## 2b. Projects
 

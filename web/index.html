@@ -402,6 +402,7 @@
             <label class="field">Saved pack
               <select id="rPackSelect"><option value="">Choose a pack…</option></select>
             </label>
+            <div class="row batch-tools"><span id="rBatchCount" class="muted small"></span><span class="grow"></span><button id="btnBatchAll" class="link" type="button">Select all</button><button id="btnBatchNone" class="link" type="button">Select none</button><button id="btnBatchRefresh" class="link" type="button" title="Re-read the compositions from disk">Refresh list</button></div>
             <div id="rBatchComps" class="checklist"></div>
             <div class="row"><input id="rPackName" type="text" placeholder="Pack name (e.g. Transitions)"><button id="btnSavePack" class="btn ghost">Save selection as pack</button></div>
             <div class="divider"></div>
@@ -446,6 +447,17 @@
         <div class="stage-bar">
           <span id="previewTitle">Live preview</span>
           <span class="grow"></span>
+          <label class="pq" title="Preview quality. Lower is faster for heavy compositions; higher is sharper. Only changes the live preview (and the new tab). Renders always use the full size.">Quality
+            <select id="previewQuality">
+              <option value="0.25">25% (fastest)</option>
+              <option value="0.33">33%</option>
+              <option value="0.5">50%</option>
+              <option value="0.75">75%</option>
+              <option value="1" selected>100% (full)</option>
+              <option value="1.5">150%</option>
+              <option value="2">200% (sharpest)</option>
+            </select>
+          </label>
           <a id="openPreview" class="link" target="_blank" rel="noopener" hidden>Open in a new tab</a>
         </div>
         <div class="frame">

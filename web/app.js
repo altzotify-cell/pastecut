@@ -3,7 +3,7 @@
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const WEB_BUILD = 18; // must match BUILD in server.js
+const WEB_BUILD = 19; // must match BUILD in server.js
 const state = { status: null, files: [], compositions: [], assets: [], parsed: null, renders: [] };
 
 /* ---------- helpers ---------- */
@@ -52,7 +52,7 @@ function showTab(name) {
   try { $('.tab-btn.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch { /* old browser */ }
   $$('.tab').forEach((t) => (t.hidden = t.id !== 'tab-' + name));
   if (name === 'ask') renderAskFiles();
-  if (name === 'render') { renderRenderTab(); loadRenders(); }
+  if (name === 'render') { renderRenderTab(); loadRenders(); refresh().catch(() => {}); }
   if (name === 'files') { renderFilesTab(); loadPhaseG(); }
   if (name === 'sfx' && window.PastecutSfx) window.PastecutSfx.load();
   if (tabHooks[name]) { try { tabHooks[name](); } catch (e) { console.error(e); } }
@@ -108,6 +108,8 @@ function renderStatus() {
   const url = `http://localhost:${s.studio.port}/`;
   const link = $('#openPreview');
   link.href = url; link.hidden = !s.studio.ready;
+  const pq = $('#previewQuality');
+  if (pq && s.previewScale && document.activeElement !== pq) pq.value = String(s.previewScale);
   const ph = $('#placeholder'); const frame = $('#preview');
   if (s.studio.ready) {
     ph.hidden = true;
@@ -227,6 +229,11 @@ function renderStatus() {
 })();
 
 $('#btnInstall').addEventListener('click', () => guard(() => api('/api/install', {})));
+$('#previewQuality').addEventListener('change', (e) => guard(async () => {
+  const v = Number(e.target.value);
+  await api('/api/settings', { previewScale: v });
+  toast('Preview quality ' + Math.round(v * 100) + '%. The preview reloads by itself.', 'ok');
+}));
 $('#btnStudio').addEventListener('click', () => guard(() => api('/api/studio', { action: state.status.studio.running ? 'restart' : 'start' })));
 $('#btnCheck').addEventListener('click', () => guard(async () => { $('#logs').classList.remove('collapsed'); await api('/api/check', {}); }));
 $('#btnUndo').addEventListener('click', () => guard(async () => { const r = await api('/api/undo', {}); toast('Undone: ' + r.undone, 'ok'); }));
@@ -648,9 +655,15 @@ function renderRenderTab() {
     $('input', label).checked = chosen.has(c.id);
     return label;
   }) : [el('div', { class: 'empty', text: 'No active compositions yet.' })]));
+  $('#rBatchCount').textContent = comps.length + ' composition' + (comps.length === 1 ? '' : 's');
   syncRenderMode();
   loadRenderPacks().catch(() => {});
 }
+$('#btnBatchAll').addEventListener('click', () => $$('#rBatchComps input').forEach((x) => { x.checked = true; }));
+$('#btnBatchNone').addEventListener('click', () => $$('#rBatchComps input').forEach((x) => { x.checked = false; }));
+$('#btnBatchRefresh').addEventListener('click', () => guard(async () => { await refresh(); toast('List refreshed', 'ok'); }));
+// the list can go stale if the event stream hiccups or files change outside Pastecut: re-read when the window regains focus
+window.addEventListener('focus', () => { if ($$('.tab-btn.active')[0]?.dataset.tab === 'render') refresh().catch(() => {}); });
 const FORMAT_HINTS = {
   h264: 'Normal video. Plays everywhere. The safe choice for YouTube, TikTok and editors.',
   h265: 'Smaller files, but some editors and browsers cannot play H.265.',

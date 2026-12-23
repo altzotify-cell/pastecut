@@ -21,3 +21,11 @@ voices/*
 library/sfx/*
 !library/sfx/.gitkeep
 !library/sfx/README.md
+
+# OS / editor / environment files
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example

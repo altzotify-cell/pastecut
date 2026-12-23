@@ -10,9 +10,10 @@ nothing leaves your computer.
 
 Made by [altzotify](https://github.com/altzotify-cell)
 
-[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%BF18-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A518-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Remotion](https://img.shields.io/badge/Remotion-powered-0B84F3?style=flat-square)](https://remotion.dev)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue?style=flat-square)](LICENSE)
 
 </div>
 
@@ -65,7 +66,7 @@ Made by [altzotify](https://github.com/altzotify-cell)
 | Area | What you get |
 |---|---|
 | 🤖 **AI loop** | Chat → Paste → Apply → Preview → Render → Export, with undo at every step |
-| 🎥 **Remotion** | Live-preview compositions, render MP4s, batch & aspect-ratio variants |
+| 🎥 **Remotion** | Live-preview compositions (with 25%–200% preview quality scaling), batch & aspect-ratio renders |
 | 🗣️ **Voice & captions** | Edge TTS, Kokoro, Pocket TTS, Chatterbox · word-timed captions · SRT / VTT export |
 | 🔊 **SFX library** | Import Kenney packs, generated starter sounds, cue editing & trimming |
 | 🎵 **Music** | Drag-and-drop beds, level control, ducking under speech, loudness mastering (−14 LUFS) |
@@ -82,6 +83,11 @@ Made by [altzotify](https://github.com/altzotify-cell)
 </div>
 
 **Prerequisites:** [Node.js 18+](https://nodejs.org) (LTS recommended)
+
+```bash
+git clone https://github.com/altzotify-cell/pastecut.git
+cd pastecut
+```
 
 ```powershell
 # Windows — double-click START.bat, or:
@@ -121,6 +127,22 @@ Full user documentation lives in **[GUIDE.md](GUIDE.md)**.
 ---
 
 <div align="center">
+
+## 🔒 Privacy & security
+
+</div>
+
+- Runs strictly on `127.0.0.1` (localhost only) with `Host`, `Origin`, and custom header guards against cross-site requests.
+- Your projects, code, and renders stay on your machine — nothing is uploaded unless you opt into an external TTS provider.
+- Optional API keys (ElevenLabs, MiniMax, Hugging Face) are stored locally in `keys.env` (gitignored).
+
+---
+
+<div align="center">
+
+## 📄 License
+
+[PolyForm Noncommercial 1.0.0](LICENSE) — free for personal and noncommercial use; commercial use and reselling are not permitted.
 
 ---
 

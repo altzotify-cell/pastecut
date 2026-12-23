@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Local studio: paste LLM code, preview and render with Remotion.",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "start": "node server.js"
   },
@@ -10,5 +11,12 @@
     "node": ">=18"
   },
   "author": "altzotify (https://github.com/altzotify-cell)",
-  "homepage": "https://github.com/altzotify-cell"
+  "homepage": "https://github.com/altzotify-cell/pastecut",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/altzotify-cell/pastecut.git"
+  },
+  "bugs": {
+    "url": "https://github.com/altzotify-cell/pastecut/issues"
+  }
 }

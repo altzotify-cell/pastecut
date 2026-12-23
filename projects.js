@@ -26,7 +26,7 @@ const KINDS = {
   overlay: { label: 'Overlay / transition pack', width: 1920, height: 1080, fps: 30, transparent: true, primer: 'This is an overlay or transition pack. Every composition must export meta.transparent = true and must NOT paint a full-frame background: the root element has no background color, and only the graphic itself is drawn.' },
 };
 
-const DEFAULT_SETTINGS = { deepCheck: false };
+const DEFAULT_SETTINGS = { deepCheck: false, previewScale: 1 };
 
 module.exports = function createProjects({ ROOT, log = () => {} }) {
   const ENGINE = path.join(ROOT, 'engine');
@@ -196,6 +196,8 @@ module.exports = function createProjects({ ROOT, log = () => {} }) {
     for (const d of ['src/compositions', 'src/components', 'src/lib', 'public', 'renders', 'exports']) fs.mkdirSync(path.join(dir, d), { recursive: true });
     const gen = path.join(dir, 'src', 'registry.generated.ts');
     if (!exists(gen)) fs.copyFileSync(path.join(TEMPLATE, 'src', 'registry.generated.ts'), gen);
+    const pg = path.join(dir, 'src', 'preview.generated.ts');
+    if (!exists(pg)) fs.copyFileSync(path.join(TEMPLATE, 'src', 'preview.generated.ts'), pg);
     const vg = path.join(dir, 'src', 'voice.generated.ts');
     if (!exists(vg)) fs.copyFileSync(path.join(TEMPLATE, 'src', 'voice.generated.ts'), vg);
     const vt = path.join(dir, 'src', 'lib', 'voice.tsx');

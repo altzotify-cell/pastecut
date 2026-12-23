@@ -725,7 +725,10 @@ details.card[open] > summary { margin-bottom: 10px; }
 .crow .cname { flex: 1; }
 .crow input[type=color] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }
 #projCard summary { cursor: pointer; color: var(--muted); }
-#rBatchComps { max-height: 190px; overflow: auto; }
+#rBatchComps { max-height: 340px; overflow: auto; }
+.batch-tools { align-items: center; gap: 10px; margin: 4px 0; }
+.pq { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted, #9aa); margin-right: 12px; }
+.pq select { width: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: var(--text); }
 #rBatchComps label { align-items: center; gap: 8px; }
 #rBatchComps input { flex: 0 0 auto; }
 .render-thumb { width: 72px; height: 44px; object-fit: contain; background: #090b12; border: 1px solid var(--line); border-radius: 4px; }
